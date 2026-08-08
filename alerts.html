@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Alerts — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Alerts</h1>
+  <p class="page-sub">{{ alerts|length }} active alert{{ 's' if alerts|length != 1 else '' }} detected in your dataset.</p>
+</div>
+
+<div class="alerts-list">
+  {% for a in alerts %}
+  <div class="glass-card alert-card alert-{{ a.severity }}">
+    <div class="alert-icon">{{ '🔴' if a.severity == 'high' else ('🟠' if a.severity == 'medium' else '🟡') }}</div>
+    <div>
+      <h3>{{ a.title }}</h3>
+      <p>{{ a.message }}</p>
+    </div>
+    <span class="alert-badge alert-badge-{{ a.severity }}">{{ a.severity|upper }}</span>
+  </div>
+  {% else %}
+  <div class="glass-card muted-note"><p>✓ No alerts — your dataset looks healthy!</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

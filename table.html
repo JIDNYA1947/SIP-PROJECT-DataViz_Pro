@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Data Table — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Data Table</h1>
+  <p class="page-sub">{{ profile.rows }} rows × {{ profile.columns }} columns</p>
+</div>
+
+<div class="glass-card">
+  <div class="table-toolbar">
+    <input type="text" id="table-search" class="search-input" placeholder="Search table...">
+    <div class="col-toggle-wrap">
+      <button class="btn-secondary" id="col-toggle-btn">Columns ▾</button>
+      <div class="col-toggle-menu" id="col-toggle-menu">
+        {% for col in columns %}
+        <label><input type="checkbox" class="col-check" value="{{ col }}" checked> {{ col }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    <a class="btn-primary" id="download-filtered" href="{{ url_for('table_download') }}">⬇ Download Filtered</a>
+  </div>
+
+  <div class="table-legend">
+    <span><i class="legend-dot legend-missing"></i> Missing Cell</span>
+    <span><i class="legend-dot legend-dup"></i> Duplicate Row</span>
+  </div>
+
+  <div class="table-scroll data-table-scroll">
+    <table class="data-table" id="data-table">
+      <thead id="table-head"></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <div class="table-pagination">
+    <button class="btn-secondary" id="prev-page">‹ Prev</button>
+    <span id="page-info">Page 1</span>
+    <button class="btn-secondary" id="next-page">Next ›</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentPage = 1, sortCol = '', sortDir = 'asc', hiddenCols = new Set();
+const columns = {{ columns|tojson }};
+
+async function loadTable() {
+  const search = document.getElementById('table-search').value;
+  const params = new URLSearchParams({ page: currentPage, per_page: 15, search, sort_col: sortCol, sort_dir: sortDir });
+  const res = await fetch('/api/table?' + params.toString());
+  const data = await res.json();
+  renderTable(data);
+}
+
+function renderTable(data) {
+  const head = document.getElementById('table-head');
+  const body = document.getElementById('table-body');
+  head.innerHTML = '<tr>' + data.columns.map(c => hiddenCols.has(c) ? '' : `<th data-col="${c}">${c} ${sortCol===c ? (sortDir==='asc'?'↑':'↓') : ''}</th>`).join('') + '</tr>';
+  body.innerHTML = data.rows.map(row => {
+    const cells = row.cells.map((cell, i) => {
+      if (hiddenCols.has(data.columns[i])) return '';
+      const cls = cell.missing ? 'cell-missing' : '';
+      return `<td class="${cls}">${cell.missing ? '' : cell.value}</td>`;
+    }).join('');
+    return `<tr class="${row.duplicate ? 'row-dup' : ''}">${cells}</tr>`;
+  }).join('');
+  document.getElementById('page-info').textContent = `Page ${data.page} of ${data.total_pages} (${data.total} rows)`;
+
+  head.querySelectorAll('th').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.col;
+      if (sortCol === col) { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; } else { sortCol = col; sortDir = 'asc'; }
+      loadTable();
+    });
+  });
+}
+
+document.getElementById('table-search').addEventListener('input', () => { currentPage = 1; loadTable(); });
+document.getElementById('prev-page').addEventListener('click', () => { if (currentPage > 1) { currentPage--; loadTable(); } });
+document.getElementById('next-page').addEventListener('click', () => { currentPage++; loadTable(); });
+
+document.getElementById('col-toggle-btn').addEventListener('click', () => {
+  document.getElementById('col-toggle-menu').classList.toggle('open');
+});
+document.querySelectorAll('.col-check').forEach(cb => {
+  cb.addEventListener('change', () => {
+    if (cb.checked) hiddenCols.delete(cb.value); else hiddenCols.add(cb.value);
+    loadTable();
+  });
+});
+document.getElementById('download-filtered').addEventListener('click', (e) => {
+  e.preventDefault();
+  const search = document.getElementById('table-search').value;
+  window.location.href = '/table/download?search=' + encodeURIComponent(search);
+});
+
+loadTable();
+</script>
+{% endblock %}

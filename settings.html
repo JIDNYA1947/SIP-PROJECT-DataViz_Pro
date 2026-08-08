@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Settings — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Settings</h1>
+  <p class="page-sub">Personalize your DataViz Pro experience.</p>
+</div>
+
+<div class="glass-card settings-card">
+  <form method="post" class="settings-form">
+    <div class="settings-row">
+      <label>Theme</label>
+      <select name="theme">
+        <option value="dark" {% if settings.theme == 'dark' %}selected{% endif %}>Dark</option>
+        <option value="light" {% if settings.theme == 'light' %}selected{% endif %}>Light</option>
+      </select>
+    </div>
+    <div class="settings-row">
+      <label>Accent Color</label>
+      <input type="color" name="accent" value="{{ settings.accent }}">
+    </div>
+    <div class="settings-row">
+      <label>Animation Speed</label>
+      <select name="animation_speed">
+        <option value="slow" {% if settings.animation_speed == 'slow' %}selected{% endif %}>Slow</option>
+        <option value="normal" {% if settings.animation_speed == 'normal' %}selected{% endif %}>Normal</option>
+        <option value="fast" {% if settings.animation_speed == 'fast' %}selected{% endif %}>Fast</option>
+      </select>
+    </div>
+    <div class="settings-row">
+      <label>Chart Color Palette</label>
+      <select name="chart_colors">
+        <option value="purple" {% if settings.chart_colors == 'purple' %}selected{% endif %}>Purple / Blue</option>
+        <option value="teal" {% if settings.chart_colors == 'teal' %}selected{% endif %}>Teal / Cyan</option>
+        <option value="warm" {% if settings.chart_colors == 'warm' %}selected{% endif %}>Warm Sunset</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-primary">Save Settings</button>
+  </form>
+</div>
+
+<div class="glass-card">
+  <h3>Danger Zone</h3>
+  <p class="muted">This clears the uploaded dataset, cleaning history and settings for your session.</p>
+  <form method="post" action="{{ url_for('settings_reset') }}" onsubmit="return confirm('Reset the entire dashboard? This cannot be undone.');">
+    <button type="submit" class="btn-danger">Reset Dashboard</button>
+  </form>
+</div>
+{% endblock %}

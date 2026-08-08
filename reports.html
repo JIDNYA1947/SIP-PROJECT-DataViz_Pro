@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Reports — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Reports</h1>
+  <p class="page-sub">Generate a full HTML report: summary, charts, statistics, KPIs, cleaning summary, forecast, insights and recommendations.</p>
+</div>
+
+<div class="glass-card">
+  <form method="post">
+    <button type="submit" class="btn-primary">📄 Generate New Report</button>
+  </form>
+
+  {% if generated %}
+  <div class="report-ready">
+    <p>✓ Report generated successfully.</p>
+    <a class="btn-secondary" href="{{ url_for('reports_download', name=generated) }}">⬇ Download Report</a>
+  </div>
+  {% elif last_report %}
+  <div class="report-ready">
+    <p>Last generated report:</p>
+    <a class="btn-secondary" href="{{ url_for('reports_download', name=last_report) }}">⬇ Download {{ last_report }}</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="glass-card">
+  <h3>Report Contents</h3>
+  <ul class="insight-list">
+    <li>Dataset Summary</li>
+    <li>Charts (dashboard chart set)</li>
+    <li>Statistics (per-column descriptive stats)</li>
+    <li>KPIs</li>
+    <li>Cleaning Summary</li>
+    <li>Forecast</li>
+    <li>Insights</li>
+    <li>Recommendations</li>
+  </ul>
+</div>
+{% endblock %}

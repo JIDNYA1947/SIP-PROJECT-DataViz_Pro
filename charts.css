@@ -1,0 +1,15 @@
+/* ===========================================================
+   Charts styling — Plotly embed containers
+   =========================================================== */
+
+.chart-card, .chart-card-full {
+  padding: 14px;
+  overflow: hidden;
+}
+.chart-card .plotly-graph-div, .chart-card-full .plotly-graph-div {
+  width: 100% !important;
+}
+.chart-card-full { margin-bottom: 22px; }
+
+/* Ensure Plotly's modebar and text blend with the dark theme */
+.js-plotly-plot .plotly .modebar { background: transparent !important; }

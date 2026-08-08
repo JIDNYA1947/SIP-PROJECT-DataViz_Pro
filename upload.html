@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Upload Data — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Upload Your Dataset</h1>
+  <p class="page-sub">Support for CSV and Excel files. Your data is analyzed automatically the moment it lands.</p>
+</div>
+
+<div class="upload-wrap glass-card">
+  <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data" id="upload-form">
+    <label class="dropzone" id="dropzone">
+      <input type="file" name="file" id="file-input" accept=".csv,.xlsx,.xls" hidden>
+      <div class="dropzone-icon">⬆</div>
+      <p class="dropzone-title">Drag &amp; drop your file here</p>
+      <p class="dropzone-sub">or click to browse — .csv, .xlsx, .xls supported</p>
+      <p class="dropzone-file" id="dropzone-filename"></p>
+    </label>
+    <button type="submit" class="btn-primary btn-block" id="upload-btn">Upload &amp; Analyze</button>
+  </form>
+</div>
+
+<div class="upload-info-grid">
+  <div class="info-card glass-card">
+    <div class="info-icon">⚡</div>
+    <h3>Instant Analysis</h3>
+    <p>The moment your file uploads, DataViz Pro profiles every column, detects types, and flags data quality issues.</p>
+  </div>
+  <div class="info-card glass-card">
+    <div class="info-icon">📊</div>
+    <h3>13+ Chart Types</h3>
+    <p>Line, bar, pie, scatter, box, violin, treemap, radar, sunburst and more — generated automatically.</p>
+  </div>
+  <div class="info-card glass-card">
+    <div class="info-icon">🧠</div>
+    <h3>Smart Insights</h3>
+    <p>Automatic detection of missing values, duplicates, outliers, correlations and dominant categories.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('file-input');
+  const filenameLabel = document.getElementById('dropzone-filename');
+  const uploadBtn = document.getElementById('upload-btn');
+  const form = document.getElementById('upload-form');
+
+  dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drag-active'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag-active'));
+  dropzone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('drag-active');
+    if (e.dataTransfer.files.length) {
+      fileInput.files = e.dataTransfer.files;
+      filenameLabel.textContent = fileInput.files[0].name;
+    }
+  });
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) filenameLabel.textContent = fileInput.files[0].name;
+  });
+  form.addEventListener('submit', () => {
+    uploadBtn.textContent = 'Analyzing...';
+    uploadBtn.disabled = true;
+  });
+</script>
+{% endblock %}

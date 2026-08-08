@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Charts — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Charts</h1>
+  <p class="page-sub">Full visual analysis of {{ current_file }} — {{ charts|length }} chart types generated automatically.</p>
+</div>
+
+<div class="charts-grid charts-grid-full">
+  {% for name, div in charts.items() %}
+    {% if div %}
+    <div class="glass-card chart-card">{{ div|safe }}</div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+{% set missing_charts = [] %}
+{% for name, div in charts.items() %}{% if not div %}{% set _ = missing_charts.append(name) %}{% endif %}{% endfor %}
+{% if missing_charts %}
+<div class="glass-card muted-note">
+  <p>Some charts were skipped due to insufficient compatible data: {{ missing_charts|join(', ') }}</p>
+</div>
+{% endif %}
+{% endblock %}

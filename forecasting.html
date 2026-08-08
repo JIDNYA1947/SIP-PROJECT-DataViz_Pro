@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Forecasting — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Forecasting</h1>
+  <p class="page-sub">Linear regression forecast of the next 7 values, powered by scikit-learn.</p>
+</div>
+
+{% if not profile.numeric_cols %}
+<div class="glass-card muted-note"><p>No numeric columns available to forecast.</p></div>
+{% else %}
+<div class="glass-card">
+  <form method="get" class="forecast-form">
+    <label for="column">Column to forecast</label>
+    <select name="column" id="column" onchange="this.form.submit()">
+      {% for col in profile.numeric_cols %}
+      <option value="{{ col }}" {% if forecast and forecast.column == col %}selected{% endif %}>{{ col }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if chart %}
+<div class="glass-card chart-card-full">{{ chart|safe }}</div>
+{% endif %}
+
+<div class="dashboard-grid dashboard-grid-2">
+  <div class="glass-card">
+    <h3>Model Info</h3>
+    <ul class="insight-list">
+      <li>R² Score: {{ forecast.r2_score }}</li>
+      <li>Slope: {{ forecast.slope }}</li>
+      <li>Intercept: {{ forecast.intercept }}</li>
+    </ul>
+  </div>
+  <div class="glass-card">
+    <h3>Prediction Table</h3>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Step</th><th>Forecast</th><th>Lower Bound</th><th>Upper Bound</th></tr></thead>
+        <tbody>
+        {% for i in range(forecast.forecast_values|length) %}
+          <tr><td>{{ i + 1 }}</td><td>{{ forecast.forecast_values[i] }}</td><td>{{ forecast.lower_bound[i] }}</td><td>{{ forecast.upper_bound[i] }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

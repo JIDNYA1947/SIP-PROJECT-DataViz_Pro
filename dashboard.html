@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — DataViz Pro{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Dashboard Overview</h1>
+  <p class="page-sub">Automatic analysis of <strong>{{ current_file }}</strong></p>
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-row">
+  <div class="kpi-tile glass-card"><span class="kpi-label">Total Rows</span><strong class="kpi-value">{{ profile.rows }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Total Columns</span><strong class="kpi-value">{{ profile.columns }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Missing Values</span><strong class="kpi-value">{{ profile.missing_values }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Numeric Columns</span><strong class="kpi-value">{{ profile.n_numeric }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Categorical Columns</span><strong class="kpi-value">{{ profile.n_categorical }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Duplicate Rows</span><strong class="kpi-value">{{ profile.duplicate_rows }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">File Size</span><strong class="kpi-value">{{ profile.file_size_human }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Memory Usage</span><strong class="kpi-value">{{ profile.memory_human }}</strong></div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- QUALITY GAUGE -->
+  <div class="glass-card gauge-card">
+    <h3>Data Quality Score</h3>
+    <div class="gauge-wrap">
+      <svg viewBox="0 0 120 70" class="gauge-svg">
+        <path d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="rgba(148,163,255,0.15)" stroke-width="12" stroke-linecap="round"/>
+        <path id="gauge-arc" d="M10,65 A55,55 0 0,1 110,65" fill="none" stroke="url(#gaugeGrad)" stroke-width="12" stroke-linecap="round"
+              stroke-dasharray="173" stroke-dashoffset="{{ 173 - (173 * quality_score / 100) }}"/>
+        <defs>
+          <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#8b5cf6"/>
+            <stop offset="100%" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="gauge-value">{{ quality_score }}<span>/100</span></div>
+    </div>
+    <p class="gauge-caption">
+      {% if quality_score >= 80 %}Excellent data quality{% elif quality_score >= 60 %}Good, minor issues{% elif quality_score >= 40 %}Needs attention{% else %}Poor quality — cleaning recommended{% endif %}
+    </p>
+  </div>
+
+  <!-- INSIGHTS PANEL -->
+  <div class="glass-card insights-card">
+    <h3>Smart Insights</h3>
+    <ul class="insight-list">
+      {% for insight in insights %}
+      <li>{{ insight }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="glass-card quick-actions-card">
+    <h3>Quick Actions</h3>
+    <div class="quick-actions">
+      <a href="{{ url_for('upload') }}" class="qa-btn">⬆ Upload Data</a>
+      <a href="{{ url_for('cleaning') }}" class="qa-btn">🧹 Run Cleaning</a>
+      <a href="{{ url_for('reports_page') }}" class="qa-btn">📄 Generate Report</a>
+      <a href="{{ url_for('export_page') }}" class="qa-btn">⬇ Export Dashboard</a>
+      <a href="{{ url_for('statistics_page') }}" class="qa-btn">📈 View Statistics</a>
+      <a href="{{ url_for('charts_page') }}" class="qa-btn">📊 Open Charts</a>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS GRID -->
+<h2 class="section-title">Visual Analytics</h2>
+<div class="charts-grid">
+  {% for name, div in charts.items() %}
+    {% if div %}
+    <div class="glass-card chart-card">{{ div|safe }}</div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<div class="dashboard-grid dashboard-grid-2">
+  <!-- RECENT ACTIVITY -->
+  <div class="glass-card">
+    <h3>Recent Activity</h3>
+    <ul class="activity-list">
+      {% for a in activity %}
+      <li><span class="activity-dot"></span><div><strong>{{ a.action }}</strong><span class="activity-time">{{ a.time }}</span></div></li>
+      {% else %}
+      <li><span class="activity-dot"></span><div><strong>No recent activity</strong></div></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <!-- DATA PREVIEW -->
+  <div class="glass-card table-preview-card">
+    <h3>Data Preview</h3>
+    <div class="table-scroll">{{ preview|safe }}</div>
+  </div>
+</div>
+
+<!-- FOOTER KPI BAR -->
+<div class="footer-kpi-bar glass-card">
+  <div><span>Average</span><strong>{{ kpis.average }}</strong></div>
+  <div><span>Maximum</span><strong>{{ kpis.maximum }}</strong></div>
+  <div><span>Minimum</span><strong>{{ kpis.minimum }}</strong></div>
+  <div><span>Data Freshness</span><strong>{{ kpis.freshness }}</strong></div>
+  <div><span>Dataset Quality</span><strong>{{ kpis.data_quality }}</strong></div>
+  <div><span>Total Files Uploaded</span><strong>{{ 1 }}</strong></div>
+  <div><span>Rows Processed</span><strong>{{ kpis.processed_records }}</strong></div>
+  <div><span>Columns Processed</span><strong>{{ profile.columns }}</strong></div>
+</div>
+
+{% endblock %}

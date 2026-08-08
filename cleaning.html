@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Data Cleaning — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Data Cleaning</h1>
+  <p class="page-sub">Apply transformations and instantly see the effect on your dataset.</p>
+</div>
+
+<div class="kpi-row kpi-row-4">
+  <div class="kpi-tile glass-card"><span class="kpi-label">Rows</span><strong class="kpi-value" id="stat-rows">{{ profile.rows }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Columns</span><strong class="kpi-value" id="stat-cols">{{ profile.columns }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Missing</span><strong class="kpi-value" id="stat-missing">{{ profile.missing_values }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Duplicates</span><strong class="kpi-value" id="stat-dupes">{{ profile.duplicate_rows }}</strong></div>
+</div>
+
+<div class="glass-card cleaning-actions-card">
+  <h3>Cleaning Operations</h3>
+  <div class="cleaning-btn-grid">
+    {% for key, label in actions.items() %}
+    <button class="clean-btn" data-action="{{ key }}">{{ label }}</button>
+    {% endfor %}
+  </div>
+  <div class="cleaning-controls">
+    <button class="btn-secondary" id="undo-btn" {% if history_len == 0 %}disabled{% endif %}>↺ Undo Last Change</button>
+    <a class="btn-primary" href="{{ url_for('cleaning_download') }}">⬇ Download Cleaned Dataset</a>
+  </div>
+  <p id="clean-status" class="clean-status"></p>
+</div>
+
+<div class="glass-card">
+  <h3>Preview <span class="preview-tag">(Before / After)</span></h3>
+  <div class="preview-grid">
+    <div>
+      <p class="preview-label">Before</p>
+      <div class="table-scroll" id="preview-before">{{ preview_before|safe }}</div>
+    </div>
+    <div>
+      <p class="preview-label">After</p>
+      <div class="table-scroll" id="preview-after"><p class="muted">Apply an operation to see the result.</p></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.clean-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const action = btn.dataset.action;
+    btn.disabled = true;
+    document.getElementById('clean-status').textContent = 'Applying: ' + btn.textContent + '...';
+    try {
+      const res = await fetch(`/cleaning/action/${action}`, { method: 'POST' });
+      const data = await res.json();
+      if (data.error) {
+        document.getElementById('clean-status').textContent = 'Error: ' + data.error;
+      } else {
+        document.getElementById('stat-rows').textContent = data.rows;
+        document.getElementById('stat-cols').textContent = data.columns;
+        document.getElementById('stat-missing').textContent = data.missing;
+        document.getElementById('stat-dupes').textContent = data.duplicates;
+        document.getElementById('preview-after').innerHTML = data.preview;
+        document.getElementById('clean-status').textContent = '✓ Applied: ' + btn.textContent;
+        document.getElementById('undo-btn').disabled = false;
+      }
+    } catch (e) {
+      document.getElementById('clean-status').textContent = 'Request failed.';
+    }
+    btn.disabled = false;
+  });
+});
+
+document.getElementById('undo-btn').addEventListener('click', async () => {
+  const res = await fetch('/cleaning/undo', { method: 'POST' });
+  const data = await res.json();
+  if (!data.error) {
+    document.getElementById('stat-rows').textContent = data.rows;
+    document.getElementById('stat-cols').textContent = data.columns;
+    document.getElementById('stat-missing').textContent = data.missing;
+    document.getElementById('stat-dupes').textContent = data.duplicates;
+    document.getElementById('preview-after').innerHTML = data.preview;
+    document.getElementById('clean-status').textContent = '↺ Reverted last change.';
+  }
+});
+</script>
+{% endblock %}

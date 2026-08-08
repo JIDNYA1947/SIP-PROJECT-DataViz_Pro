@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Export Data — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Export Data</h1>
+  <p class="page-sub">Download your dataset and analysis in multiple formats.</p>
+</div>
+
+<div class="export-grid">
+  <a href="{{ url_for('export_csv') }}" class="glass-card export-card">
+    <div class="export-icon">📄</div><h3>CSV</h3><p>Raw dataset as comma-separated values.</p>
+  </a>
+  <a href="{{ url_for('export_excel') }}" class="glass-card export-card">
+    <div class="export-icon">📊</div><h3>Excel</h3><p>Dataset as a formatted .xlsx workbook.</p>
+  </a>
+  <a href="{{ url_for('export_html') }}" class="glass-card export-card">
+    <div class="export-icon">🌐</div><h3>HTML Report</h3><p>Full interactive report with charts &amp; insights.</p>
+  </a>
+  <a href="{{ url_for('export_pdf') }}" class="glass-card export-card">
+    <div class="export-icon">📕</div><h3>PDF</h3><p>Summary report with KPIs and insights.</p>
+  </a>
+  <button class="glass-card export-card export-card-btn" id="screenshot-btn">
+    <div class="export-icon">🖼️</div><h3>Dashboard Screenshot</h3><p>Capture the current dashboard view as a PNG image.</p>
+  </button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('screenshot-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('screenshot-btn');
+  btn.querySelector('p').textContent = 'Capturing...';
+  const canvas = await html2canvas(document.body, { backgroundColor: '#0e1024' });
+  const link = document.createElement('a');
+  link.download = 'dataviz_dashboard.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  btn.querySelector('p').textContent = 'Capture the current dashboard view as a PNG image.';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}KPIs — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Key Performance Indicators</h1>
+  <p class="page-sub">Computed dynamically from {{ current_file }}{% if kpis.primary_column %} (primary metric: {{ kpis.primary_column }}){% endif %}</p>
+</div>
+
+<div class="kpi-row kpi-row-wrap">
+  <div class="kpi-tile glass-card kpi-accent"><span class="kpi-label">Dataset Health</span><strong class="kpi-value">{{ kpis.dataset_health }}/100</strong></div>
+  <div class="kpi-tile glass-card kpi-accent"><span class="kpi-label">Data Quality</span><strong class="kpi-value">{{ kpis.data_quality }}/100</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Average</span><strong class="kpi-value">{{ kpis.average }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Maximum</span><strong class="kpi-value">{{ kpis.maximum }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Minimum</span><strong class="kpi-value">{{ kpis.minimum }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Growth</span><strong class="kpi-value">{{ kpis.growth }}%</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Completion</span><strong class="kpi-value">{{ kpis.completion }}%</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Freshness</span><strong class="kpi-value">{{ kpis.freshness }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Total Records</span><strong class="kpi-value">{{ kpis.total_records }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Processed Records</span><strong class="kpi-value">{{ kpis.processed_records }}</strong></div>
+  <div class="kpi-tile glass-card"><span class="kpi-label">Cleaning Score</span><strong class="kpi-value">{{ kpis.cleaning_score }}</strong></div>
+</div>
+{% endblock %}

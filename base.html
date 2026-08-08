@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ settings.theme }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}DataViz Pro{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/sidebar.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/upload.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/animation.css') }}">
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>:root{--accent:{{ settings.accent }};}</style>
+</head>
+<body class="anim-{{ settings.animation_speed }}">
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">DV</div>
+      <div class="brand-text">
+        <span class="brand-title">DataViz</span>
+        <span class="brand-sub">Pro</span>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      {% for key, label, icon in nav_items %}
+      <a href="{{ url_for('dashboard' if key == 'dashboard' else (key + '_page' if key in ['charts','statistics','kpi','reports','forecasting','alerts','export','settings','about'] else key)) }}"
+         class="nav-link {% if page == key %}active{% endif %}">
+        <span class="nav-icon icon-{{ icon }}"></span>
+        <span class="nav-label">{{ label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+
+    <div class="upgrade-card">
+      <div class="upgrade-icon">★</div>
+      <p class="upgrade-title">Upgrade to Pro</p>
+      <p class="upgrade-sub">Unlock advanced forecasting, unlimited exports &amp; more.</p>
+      <button class="btn-upgrade" type="button">Upgrade Now</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Toggle sidebar">☰</button>
+
+      <div class="search-wrap">
+        <input type="text" id="global-search" class="search-input" placeholder="Search pages, charts, insights...">
+        <div id="search-results" class="search-results"></div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="date-range">
+          <span class="icon-calendar"></span>
+          <span>{{ now.strftime('%b %d, %Y') }}</span>
+        </div>
+
+        <div class="file-badge" title="Currently loaded dataset">
+          <span class="icon-file"></span>
+          <span class="file-badge-name">{{ current_file }}</span>
+        </div>
+
+        <button class="icon-btn" id="dark-toggle" title="Toggle dark / light mode">
+          <span id="theme-icon">{{ '🌙' if settings.theme == 'dark' else '☀️' }}</span>
+        </button>
+
+        <button class="icon-btn notif-btn" title="Notifications">
+          🔔
+          {% if alerts_count is defined and alerts_count > 0 %}<span class="notif-dot"></span>{% endif %}
+        </button>
+
+        <div class="user-profile">
+          <div class="avatar">DA</div>
+          <span class="user-name">Data Analyst</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

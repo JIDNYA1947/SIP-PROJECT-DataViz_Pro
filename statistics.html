@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Statistics — DataViz Pro{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Statistics</h1>
+  <p class="page-sub">Descriptive statistics for all numeric columns.</p>
+</div>
+
+<div class="glass-card">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Column</th><th>Mean</th><th>Median</th><th>Mode</th><th>Std Dev</th><th>Variance</th>
+          <th>Q1</th><th>Q3</th><th>P90</th><th>P95</th><th>Min</th><th>Max</th><th>Range</th>
+          <th>Skewness</th><th>Kurtosis</th><th>Missing %</th><th>Unique %</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for col, s in stats.items() %}
+        <tr>
+          <td><strong>{{ col }}</strong></td>
+          <td>{{ s.mean }}</td><td>{{ s.median }}</td><td>{{ s.mode }}</td><td>{{ s.std }}</td><td>{{ s.variance }}</td>
+          <td>{{ s.q1 }}</td><td>{{ s.q3 }}</td><td>{{ s.p90 }}</td><td>{{ s.p95 }}</td>
+          <td>{{ s.min }}</td><td>{{ s.max }}</td><td>{{ s.range }}</td>
+          <td>{{ s.skewness }}</td><td>{{ s.kurtosis }}</td><td>{{ s.missing_pct }}%</td><td>{{ s.unique_pct }}%</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="16" class="muted">No numeric columns found in this dataset.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="dashboard-grid dashboard-grid-2">
+  <div class="glass-card">
+    <h3>Correlation Matrix</h3>
+    <div class="table-scroll">{{ corr_html|safe if corr_html else '<p class="muted">Requires at least 2 numeric columns.</p>' }}</div>
+  </div>
+  <div class="glass-card">
+    <h3>Covariance Matrix</h3>
+    <div class="table-scroll">{{ cov_html|safe if cov_html else '<p class="muted">Requires at least 2 numeric columns.</p>' }}</div>
+  </div>
+</div>
+{% endblock %}
